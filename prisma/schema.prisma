@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+model User {
+  id                 Int                 @id @default(autoincrement())
+  email              String              @unique
+  name               String
+  passwordHash       String
+  role               Role                @default(STUDENT)
+  sessions           Session[]
+  quizAttempts       QuizAttempt[]
+  explainResponses   ExplainResponse[]
+  interviewResponses InterviewResponse[]
+  bookmarks          Bookmark[]
+  completedLessons   LessonCompletion[]
+}
+
+model Session {
+  tokenHash String   @id
+  userId    Int
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Field {
+  id          Int     @id @default(autoincrement())
+  name        String
+  slug        String  @unique
+  description String
+  topics      Topic[]
+}
+
+model Topic {
+  id                 Int                 @id @default(autoincrement())
+  fieldId            Int
+  field              Field               @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  slug               String              @unique
+  title              String
+  summary            String
+  definition         String
+  example            String
+  keyTerms           String[]
+  explainPrompt      String
+  explainAnswer      String
+  explainPoints      String[]
+  questions          QuizQuestion[]
+  attempts           QuizAttempt[]
+  explanations       ExplainResponse[]
+  interviewQuestions InterviewQuestion[]
+  bookmarks          Bookmark[]
+  completedBy        LessonCompletion[]
+
+  @@index([fieldId])
+}
+
+model QuizQuestion {
+  id            Int      @id @default(autoincrement())
+  topicId       Int
+  topic         Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  prompt        String
+  options       String[]
+  correctOption Int
+
+  @@index([topicId])
+}
+
+model QuizAttempt {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId   Int
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  score     Int
+  total     Int
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model ExplainResponse {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId      Int
+  topic        Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  responseText String
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model InterviewQuestion {
+  id           Int                 @id @default(autoincrement())
+  topicId      Int
+  topic        Topic               @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  prompt       String
+  sampleAnswer String
+  keyPoints    String[]
+  responses    InterviewResponse[]
+
+  @@index([topicId])
+}
+
+model InterviewResponse {
+  id         Int               @id @default(autoincrement())
+  userId     Int
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId Int
+  question   InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerText String
+  createdAt  DateTime          @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Bookmark {
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId   Int
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, topicId])
+}
+
+model LessonCompletion {
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId   Int
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, topicId])
+}
