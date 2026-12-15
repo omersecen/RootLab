@@ -4,6 +4,7 @@ import { requireAdmin, requireUser } from './auth.js';
 import { db } from './db.js';
 
 export const admin = Router();
+// Require a valid session and admin role for all admin endpoints.
 admin.use(requireUser, requireAdmin);
 
 const id = z.number().int().positive();
@@ -19,12 +20,15 @@ const topicInput = z.object({
   explainPrompt: paragraph, explainAnswer: paragraph, explainPoints: lines,
 });
 
+// Validate quiz options and the correct answer index.
 const quizInput = z.object({
   topicId: id, prompt: line, options: z.array(line).min(2).max(6), correctOption: z.number().int().min(0),
 }).refine(question => question.correctOption < question.options.length, 'Select a valid correct option.');
 
 const interviewInput = z.object({
-  topicId: id, prompt: line, sampleAnswer: paragraph, keyPoints: lines,
+  topicId: id, title: z.string().trim().min(1).max(75).nullish(),
+  prompt: z.string().trim().min(1).max(1200), scenario: z.string().trim().max(1200).nullish(),
+  sampleAnswer: paragraph, keyPoints: lines, sourceUrl: z.url({ protocol: /^https$/ }).max(400).nullish(),
 });
 
 admin.get('/content', async (req, res) => {
@@ -35,6 +39,7 @@ admin.get('/content', async (req, res) => {
   res.json(topics);
 });
 
+// CRUD routes: POST creates, PUT updates, DELETE removes.
 function addEditDelete(path, model, schema) {
   admin.post(path, async (req, res) => {
     const record = await model.create({ data: schema.parse(req.body) });

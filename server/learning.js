@@ -24,6 +24,7 @@ learning.get('/fields/:slug', async (req, res) => {
   res.json(field);
 });
 
+// Fetch a lesson and its quiz options without the correct answers.
 learning.get('/topics/:id', async (req, res) => {
   const identifier = req.params.id;
   const where = /^\d{1,9}$/.test(identifier) ? { id: Number(identifier) } : { slug: identifier };
@@ -38,6 +39,7 @@ learning.get('/topics/:id', async (req, res) => {
   res.json(topic);
 });
 
+// Filter interview questions by the selected field or topic.
 learning.get('/interview-questions', async (req, res) => {
   const { field, topicId } = z.object({ field: z.string().optional(), topicId: pathId.optional() }).parse(req.query);
   const questions = await db.interviewQuestion.findMany({
@@ -62,6 +64,7 @@ learning.post('/quiz-attempts', requireUser, async (req, res) => {
   });
   if (!valid) return res.status(400).json({ error: 'Answer each question once. If the quiz changed, reload it.' });
 
+  // Check answers on the server and save the quiz score.
   const feedback = questions.map(question => ({
     questionId: question.id,
     correctOption: question.correctOption,
@@ -82,7 +85,12 @@ learning.post('/explanations', requireUser, async (req, res) => {
 
 learning.post('/interview-responses', requireUser, async (req, res) => {
   const { questionId, answerText } = z.object({ questionId: id, answerText: writtenAnswer }).parse(req.body);
-  const response = await db.interviewResponse.create({ data: { userId: req.user.id, questionId, answerText } });
+  const question = await db.interviewQuestion.findUniqueOrThrow({
+    where: { id: questionId }, select: { prompt: true },
+  });
+  const response = await db.interviewResponse.create({
+    data: { userId: req.user.id, questionId, questionPrompt: question.prompt, answerText },
+  });
   res.status(201).json(response);
 });
 
@@ -135,6 +143,7 @@ learning.delete('/me/bookmarks/:id', async (req, res) => {
   res.status(204).end();
 });
 
+// Load the signed-in user's records for the dashboard.
 learning.get('/me/progress', async (req, res) => {
   const userId = req.user.id;
   const [fields, completed, attempts, explanations, interviewResponses, bookmarks] = await Promise.all([
@@ -153,6 +162,7 @@ learning.get('/me/progress', async (req, res) => {
   for (const attempt of attempts) {
     if (!latestByTopic.has(attempt.topicId)) latestByTopic.set(attempt.topicId, attempt);
   }
+  // Recommend topics with a latest score below two thirds.
   const revisit = [...latestByTopic.values()].filter(attempt => attempt.score * 3 < attempt.total * 2);
   res.json({
     fields: fields.map(field => ({
