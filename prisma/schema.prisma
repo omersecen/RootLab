@@ -2,6 +2,7 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// PostgreSQL connection URL comes from the environment.
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -12,6 +13,7 @@ enum Role {
   ADMIN
 }
 
+// Stores accounts, password hashes and roles.
 model User {
   id                 Int                 @id @default(autoincrement())
   email              String              @unique
@@ -26,6 +28,7 @@ model User {
   completedLessons   LessonCompletion[]
 }
 
+// Stores session token hashes, owners and expiry dates.
 model Session {
   tokenHash String   @id
   userId    Int
@@ -35,6 +38,7 @@ model Session {
   @@index([userId])
 }
 
+// Stores learning categories.
 model Field {
   id          Int     @id @default(autoincrement())
   name        String
@@ -43,6 +47,7 @@ model Field {
   topics      Topic[]
 }
 
+// Stores lessons and their learning content.
 model Topic {
   id                 Int                 @id @default(autoincrement())
   fieldId            Int
@@ -66,6 +71,7 @@ model Topic {
   @@index([fieldId])
 }
 
+// Stores quiz questions, answer options and the correct index.
 model QuizQuestion {
   id            Int      @id @default(autoincrement())
   topicId       Int
@@ -77,6 +83,7 @@ model QuizQuestion {
   @@index([topicId])
 }
 
+// Stores each user's quiz score and date.
 model QuizAttempt {
   id        Int      @id @default(autoincrement())
   userId    Int
@@ -90,6 +97,7 @@ model QuizAttempt {
   @@index([userId, createdAt])
 }
 
+// Stores written answers in Explain Mode.
 model ExplainResponse {
   id           Int      @id @default(autoincrement())
   userId       Int
@@ -102,30 +110,37 @@ model ExplainResponse {
   @@index([userId, createdAt])
 }
 
+// Stores interview questions, sample answers and sources.
 model InterviewQuestion {
   id           Int                 @id @default(autoincrement())
   topicId      Int
   topic        Topic               @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  title        String?
   prompt       String
+  scenario     String?
   sampleAnswer String
   keyPoints    String[]
+  sourceUrl    String?
   responses    InterviewResponse[]
 
   @@index([topicId])
 }
 
+// Stores users' written interview answers.
 model InterviewResponse {
-  id         Int               @id @default(autoincrement())
-  userId     Int
-  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  questionId Int
-  question   InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  answerText String
-  createdAt  DateTime          @default(now())
+  id             Int               @id @default(autoincrement())
+  userId         Int
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId     Int
+  question       InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionPrompt String
+  answerText     String
+  createdAt      DateTime          @default(now())
 
   @@index([userId, createdAt])
 }
 
+// Links users to saved lessons.
 model Bookmark {
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -133,9 +148,11 @@ model Bookmark {
   topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
+  // Composite primary key prevents duplicate bookmarks.
   @@id([userId, topicId])
 }
 
+// Tracks which lessons each user has completed.
 model LessonCompletion {
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
