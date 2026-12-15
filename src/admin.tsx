@@ -149,7 +149,7 @@ function EditForm({ editor, topics, fields, preferredTopic, cancel, saved }: {
       <label className="form-label">Field<select name="fieldId" defaultValue={lesson?.fieldId ?? fields[0]?.id} required>
         {fields.map(field => <option key={field.id} value={field.id}>{field.name}</option>)}
       </select></label>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="two-column-grid">
         <label className="form-label">Title<input name="title" maxLength={220} defaultValue={lesson?.title} required /></label>
         <label className="form-label">URL slug<input name="slug" maxLength={75} defaultValue={lesson?.slug} placeholder="e.g. rest-apis" required /></label>
       </div>

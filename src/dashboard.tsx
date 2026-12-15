@@ -20,7 +20,7 @@ interface Progress {
   bookmarks: number;
   revisit: Attempt[];
   explanations: { id: number; responseText: string; createdAt: string; topic: TopicCard }[];
-  interviewResponses: { id: number; answerText: string; createdAt: string; question: { prompt: string; topic: TopicCard } }[];
+  interviewResponses: { id: number; questionPrompt: string; answerText: string; createdAt: string }[];
 }
 
 export default function Dashboard() {
@@ -36,6 +36,7 @@ export default function Dashboard() {
     { title: 'Written responses', value: explanations.length + interviewResponses.length, icon: MessageSquareText },
     { title: 'Bookmarked lessons', value: bookmarks, icon: Bookmark },
   ];
+  // Convert recent quiz scores to percentages for the chart.
   const chart = [...recentAttempts].reverse().map((attempt, index) => ({
     attempt: quizCount - recentAttempts.length + index + 1,
     score: Math.round(attempt.score / attempt.total * 100),
@@ -43,7 +44,7 @@ export default function Dashboard() {
 
   return <main className="wrap page dashboard">
     <PageTitle title="My dashboard" detail="See what you’ve studied and where to practice next." />
-    <div className="dashboard-stats grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="dashboard-stats">
       {stats.map(({ title, value, icon: Icon }) => <div className="panel stat" key={title}><Icon size={19} /><strong>{value}</strong><span>{title}</span></div>)}
     </div>
     <div className="dashboard-grid">
@@ -96,7 +97,7 @@ export default function Dashboard() {
       {[...explanations.map(record => ({
         key: 'explain-' + record.id, name: 'Explain mode · ' + record.topic.title, text: record.responseText, date: record.createdAt,
       })), ...interviewResponses.map(record => ({
-        key: 'interview-' + record.id, name: 'Interview · ' + record.question.prompt, text: record.answerText, date: record.createdAt,
+        key: 'interview-' + record.id, name: 'Interview · ' + record.questionPrompt, text: record.answerText, date: record.createdAt,
       }))].sort((first, second) => second.date.localeCompare(first.date)).map(record => <details key={record.key}>
         <summary>{record.name}<span>{formatDate(record.date)}</span></summary><p className="written-response">{record.text}</p>
       </details>)}
