@@ -1,4 +1,4 @@
-import { BookOpen, BrainCircuit, Braces, Check, Code2, Layers3, SquareCheckBig, Terminal } from 'lucide-react';
+import { BookOpen, Check, SquareCheckBig } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { type Field, type FieldSummary, type TopicCard } from './api';
 import { Breadcrumbs, Empty, ErrorNote, FieldIcon, Loading, PageTitle, useResource } from './ui';
@@ -7,7 +7,7 @@ function FieldCards() {
   const { data: fields, error } = useResource<FieldSummary[]>('/fields');
   if (error) return <ErrorNote message={error} />;
   if (!fields) return <Loading />;
-  return <div className="field-grid grid gap-4 sm:grid-cols-2">
+  return <div className="two-column-grid">
     {fields.map(field => <Link className="field-card panel" key={field.id} to={'/fields/' + field.slug}>
       <FieldIcon slug={field.slug} />
       <div>
@@ -19,32 +19,17 @@ function FieldCards() {
   </div>;
 }
 
-function HeroArt() {
-  return <div className="hero-visual" aria-hidden="true">
-    <div className="visual-grid" />
-    <div className="orbit orbit-wide" />
-    <div className="orbit orbit-inner" />
-    <div className="art-wire wire-x" /><div className="art-wire wire-y" />
-    <span className="art-node node-top"><Layers3 size={21} strokeWidth={1.5} /></span>
-    <span className="art-node node-right"><BrainCircuit size={21} strokeWidth={1.5} /></span>
-    <span className="art-node node-bottom"><Code2 size={22} strokeWidth={1.5} /></span>
-    <span className="art-node node-left"><Braces size={21} strokeWidth={1.5} /></span>
-    <div className="art-center"><Terminal size={44} strokeWidth={1.5} /></div>
-  </div>;
-}
-
 export function Home() {
   return <main className="wrap home">
-    <section className="hero panel">
+    <section className="hero">
       <div className="hero-copy">
-        <h1>Understand.<br /><span>Explain. Improve.</span></h1>
-        <p>Build your technical fundamentals with short lessons, quick quizzes, and practice for your first interview.</p>
+        <h1>Technical learning &amp; interview practice</h1>
+        <p>Study computer science and development with short lessons, quizzes and technical interview questions.</p>
         <div className="actions">
           <Link className="button primary" to="/fields"><BookOpen size={17} /> Explore fields</Link>
           <Link className="button" to="/interview">Interview practice</Link>
         </div>
       </div>
-      <HeroArt />
     </section>
     <section className="home-fields" aria-labelledby="home-fields">
       <div className="section-heading">
@@ -76,7 +61,7 @@ export function FieldTopics() {
       <Breadcrumbs field={field} />
       <div className="field-heading"><FieldIcon slug={field.slug} size={28} /><PageTitle title={field.name} detail={field.description} /></div>
       <div className="section-heading"><h2>Topics</h2><span className="muted">{field.topics.length} lessons</span></div>
-      {field.topics.length ? <div className="grid gap-4 sm:grid-cols-2">
+      {field.topics.length ? <div className="two-column-grid">
         {field.topics.map(topic => <Link className="topic-card panel" to={'/topics/' + topic.slug} key={topic.id}>
           <BookOpen size={19} className="accent" />
           <h3>{topic.title}</h3>

@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Bookmark, Braces, CircuitBoard, Code2, Layers3, LogOut, Menu, Terminal, X } from 'lucide-react';
+import { BookOpenCheck, Bookmark, Braces, CircuitBoard, Code2, Layers3, LogOut, Menu, Terminal, X } from 'lucide-react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api, errorMessage, type Field, type User } from './api';
 
+// Fetch data again when the API path or refresh value changes.
 export function useResource<T>(path: string | null) {
   const [state, setState] = useState<{ path: string | null; data?: T; error?: string }>({ path: null });
   const [version, refresh] = useState(0);
@@ -21,6 +22,7 @@ export function useResource<T>(path: string | null) {
   };
 }
 
+// Share the current user's login state across the app.
 const AuthContext = createContext<{
   user: User | null;
   loading: boolean;
@@ -43,6 +45,7 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
+// Redirect visitors who need to sign in before showing a page.
 export function RequireAccount({ admin = false }: { admin?: boolean }) {
   const { user, loading } = useAuth();
   const location = useLocation();
@@ -67,7 +70,12 @@ export function FieldIcon({ slug, size = 22 }: { slug: string; size?: number }) 
 }
 
 export function Logo() {
-  return <Link to="/" className="brand" aria-label="RootLab home"><span className="brand-box"><Terminal size={19} strokeWidth={2.3} /></span><span>rootlab<span className="brand-dot">.</span></span></Link>;
+  return <Link to="/" className="brand" aria-label="RootLab home">
+    <span className="brand-box">
+      <BookOpenCheck size={21} strokeWidth={2.2} aria-hidden="true" />
+    </span>
+    <span>rootlab<span className="brand-dot">.</span></span>
+  </Link>;
 }
 
 export function HeaderLayout() {
@@ -78,7 +86,7 @@ export function HeaderLayout() {
   useEffect(() => {
     setMenuOpen(false);
     window.scrollTo(0, 0);
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
   async function logout() {
     try {
