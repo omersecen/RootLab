@@ -1,5 +1,6 @@
+import { interviewCases } from './interview-content.js';
+
 const quiz = (prompt, options, correctOption) => ({ prompt, options, correctOption });
-const interview = (prompt, sampleAnswer, keyPoints) => ({ prompt, sampleAnswer, keyPoints });
 const explain = (explainPrompt, explainAnswer, explainPoints) => ({
   explainPrompt, explainAnswer, explainPoints,
 });
@@ -25,10 +26,7 @@ export const curriculum = [
           quiz('What should a caller normally use to add money to the example account?', ['deposit(amount)', 'Direct assignment to the balance', 'A second balance variable'], 0),
           quiz('Which public method would weaken encapsulation?', ['getBalance() returning a number', 'deposit(amount) validating its input', 'getState() returning a mutable internal object'], 2),
         ],
-        interviewQuestions: [
-          interview('What is encapsulation, and why would you use it?', 'It groups state with related behavior and controls access through methods. This makes it easier to keep state valid and change implementation details.', ['State and behavior', 'Controlled access', 'A practical benefit']),
-          interview('How would you keep a bank account from accepting a negative deposit?', 'Make balance private and validate the amount inside the deposit method. Reject amounts that are zero or negative before changing the balance.', ['Private balance', 'Input validation', 'Change state only after approval']),
-        ],
+        interviewQuestions: interviewCases["encapsulation"],
       },
       {
         slug: 'version-control',
@@ -45,10 +43,7 @@ export const curriculum = [
           quiz('Where should you usually start an independent feature?', ['In a new branch', 'In the remote settings', 'In an ignored file'], 0),
           quiz('When can a merge conflict occur?', ['Whenever a README is added', 'When competing changes cannot be combined automatically', 'Only after deleting the repository'], 1),
         ],
-        interviewQuestions: [
-          interview('Why do teams use feature branches?', 'A branch separates unfinished work from the main line so teammates can review and test changes before merging.', ['Isolate work', 'Review changes', 'Merge into main']),
-          interview('What would you do when Git reports a merge conflict?', 'Inspect the conflicting lines, decide what the final code should do, edit the file, then stage the resolution and complete the merge. Run relevant tests.', ['Inspect the conflict', 'Resolve and stage it', 'Verify the result']),
-        ],
+        interviewQuestions: interviewCases["version-control"],
       },
       {
         slug: 'unit-testing',
@@ -65,10 +60,7 @@ export const curriculum = [
           quiz('Which is a useful edge case for a discount function?', ['The developer’s name', 'A discount rate of zero', 'The color of the form'], 1),
           quiz('In Arrange–Act–Assert, what happens during Act?', ['Prepare the inputs', 'Compare the result', 'Run the behavior being tested'], 2),
         ],
-        interviewQuestions: [
-          interview('What is the difference between a unit test and an integration test?', 'A unit test checks a small piece in isolation. An integration test checks whether multiple pieces work together, such as an API route and a database.', ['Small isolated unit', 'Components working together', 'Concrete example']),
-          interview('What makes a useful unit test?', 'It checks a clear behavior with controlled inputs, has an expected result, and is repeatable. Its name helps explain what should happen.', ['Clear behavior', 'Expected output', 'Repeatability']),
-        ],
+        interviewQuestions: interviewCases["unit-testing"],
       },
       {
         slug: 'single-responsibility',
@@ -85,10 +77,7 @@ export const curriculum = [
           quiz('Which responsibilities should typically be separate?', ['Adding and totaling line items', 'Calculating tax and formatting a PDF', 'Validating and normalizing an email address'], 1),
           quiz('What is a benefit of separating unrelated responsibilities?', ['Changes are easier to reason about and test', 'All functions run faster', 'Tests are no longer needed'], 0),
         ],
-        interviewQuestions: [
-          interview('How would you explain the Single Responsibility Principle?', 'A module should handle one responsibility, so one category of changes affects it. For example, layout changes should affect a formatter rather than the billing rules.', ['One responsibility', 'Reason to change', 'Example']),
-          interview('How can you tell a class may have too many responsibilities?', 'Look for methods that serve unrelated jobs or change in response to different requests. A class that calculates invoices, sends email, and lays out PDFs is a candidate to split.', ['Unrelated jobs', 'Independent change requests', 'Concrete example']),
-        ],
+        interviewQuestions: interviewCases["single-responsibility"],
       },
     ],
   },
@@ -112,10 +101,7 @@ export const curriculum = [
           quiz('Which is a target for a spam filter?', ['Number of links in an email', 'The email subject', 'The spam or not-spam label'], 2),
           quiz('What is an example of regression?', ['Predicting whether mail is spam', 'Predicting a house price', 'Grouping news without labels'], 1),
         ],
-        interviewQuestions: [
-          interview('What is supervised learning?', 'It is a way to learn predictions from input examples paired with known targets. A model learns from those pairs and predicts targets for new inputs.', ['Inputs and targets', 'Training', 'Unseen inputs']),
-          interview('How are classification and regression different?', 'Classification predicts a category such as spam, while regression predicts a number such as the price of a house.', ['Category', 'Numeric value', 'Examples']),
-        ],
+        interviewQuestions: interviewCases["supervised-learning"],
       },
       {
         slug: 'train-test-split',
@@ -132,10 +118,7 @@ export const curriculum = [
           quiz('What should you use to compare model settings before the final test?', ['The same final test set every time', 'Unlabeled deployment records only', 'Validation data'], 2),
           quiz('Why should duplicate rows not cross the train/test boundary?', ['They can inflate the test score', 'They make all labels disappear', 'They turn regression into classification'], 0),
         ],
-        interviewQuestions: [
-          interview('Why is a good training score not enough?', 'The model has already seen training examples. A separate evaluation on unseen data gives a better estimate of how it will work on new cases.', ['Training data was seen', 'Unseen examples', 'Generalization']),
-          interview('What is data leakage?', 'Leakage happens when training or model choices use information that would be unavailable when predicting. Examples include using a future outcome as an input or sharing duplicate examples across splits.', ['Unavailable information', 'Overly optimistic evaluation', 'Example']),
-        ],
+        interviewQuestions: interviewCases["train-test-split"],
       },
       {
         slug: 'overfitting',
@@ -152,10 +135,7 @@ export const curriculum = [
           quiz('Which change can reduce overfitting in a decision tree?', ['Limiting its depth', 'Adding unlimited branches', 'Reporting only the training score'], 0),
           quiz('What does generalization mean?', ['The model remembers every label', 'The model works well on new examples', 'The model gets a bigger file size'], 1),
         ],
-        interviewQuestions: [
-          interview('What is overfitting?', 'It is learning training-specific details that do not help on new data. It often shows up as a large gap between training and validation performance.', ['Training-specific details', 'Unseen data', 'Score gap']),
-          interview('Name one way to reduce overfitting and explain why it may help.', 'Reduce model complexity, for example by limiting tree depth. That limits how many training-specific rules the model can learn.', ['One concrete method', 'Controls complexity', 'Validate the effect']),
-        ],
+        interviewQuestions: interviewCases["overfitting"],
       },
       {
         slug: 'classification-metrics',
@@ -172,10 +152,7 @@ export const curriculum = [
           quiz('A classifier flags 10 items, and 8 flags are correct. What is its precision?', ['20%', '80%', '125%'], 1),
           quiz('Why might accuracy mislead when only 1% of items are defective?', ['Accuracy is defined only for balanced data', 'It always equals recall', 'Predicting “not defective” every time already gives 99% accuracy'], 2),
         ],
-        interviewQuestions: [
-          interview('What is the difference between precision and recall?', 'Precision asks how many flagged cases are real. Recall asks how many real cases were flagged. They have different denominators.', ['Predicted positives', 'Actual positives', 'Different denominators']),
-          interview('Which metric helps you understand how many defective products slip through?', 'Recall measures how many actual defects were caught. A lower recall means more actual defects passed without being flagged.', ['Actual defects', 'Recall', 'Missed positives']),
-        ],
+        interviewQuestions: interviewCases["classification-metrics"],
       },
     ],
   },
@@ -199,10 +176,7 @@ export const curriculum = [
           quiz('Which request is most suitable for creating a new quiz attempt?', ['GET /api/topics', 'DELETE /api/quiz-attempts', 'POST /api/quiz-attempts'], 2),
           quiz('A script calls GET to delete a lesson. What is wrong?', ['JSON cannot contain numbers', 'GET should not cause a deletion', 'Resource URLs cannot contain an ID'], 1),
         ],
-        interviewQuestions: [
-          interview('What is an API endpoint? Give an example.', 'An endpoint is an API address used for an operation. GET /api/topics/1, for example, requests the lesson whose identifier is 1.', ['Address and operation', 'HTTP method', 'Example resource']),
-          interview('What does it mean for an HTTP method to be idempotent?', 'Making the same request multiple times has the same intended effect as making it once. Repeating DELETE on the same resource still leaves that resource absent, even if response codes differ.', ['Same intended effect', 'Repeated request', 'Correct example']),
-        ],
+        interviewQuestions: interviewCases["rest-apis"],
       },
       {
         slug: 'http-status-codes',
@@ -219,10 +193,7 @@ export const curriculum = [
           quiz('Which code fits a request for a lesson ID that does not exist?', ['404', '200', '201'], 0),
           quiz('Which is a useful response when an authenticated student tries to use an admin action?', ['201 Created', '500 Internal Server Error', '403 Forbidden'], 2),
         ],
-        interviewQuestions: [
-          interview('How do 401 and 403 differ?', '401 indicates that valid authentication is missing. 403 indicates that the server refuses the action, for example because the signed-in user lacks the admin role.', ['Authentication', 'Permission', 'Example']),
-          interview('What would you return after successfully deleting a bookmark with no response body?', '204 No Content is appropriate. It confirms success without sending a response body.', ['204', 'Success', 'No response body']),
-        ],
+        interviewQuestions: interviewCases["http-status-codes"],
       },
       {
         slug: 'semantic-html',
@@ -239,10 +210,7 @@ export const curriculum = [
           quiz('Which element is suitable for submitting a form?', ['button', 'div', 'img'], 0),
           quiz('What does good heading structure help a screen reader user do?', ['Change the background theme', 'Navigate the sections of a page', 'Send more than one HTTP request'], 1),
         ],
-        interviewQuestions: [
-          interview('Why use native buttons instead of clickable div elements?', 'A button gives browsers and assistive technologies the correct role, works with a keyboard by default, and can submit a form.', ['Native role', 'Keyboard support', 'Action or form submission']),
-          interview('How would you mark up the navigation and main content of a lesson page?', 'Put primary navigation links in nav and wrap the lesson content in main. Give the lesson one clear main heading and use subheadings for its sections.', ['nav', 'main', 'Meaningful heading structure']),
-        ],
+        interviewQuestions: interviewCases["semantic-html"],
       },
       {
         slug: 'css-flexbox',
@@ -259,10 +227,7 @@ export const curriculum = [
           quiz('With flex-direction: row, which property distributes items left to right?', ['align-items', 'font-size', 'justify-content'], 2),
           quiz('What property adds space between flex items without adding outside margins?', ['border', 'gap', 'z-index'], 1),
         ],
-        interviewQuestions: [
-          interview('What is the difference between justify-content and align-items?', 'justify-content controls alignment along the main axis. align-items controls alignment along the cross axis. Which axis is horizontal depends on flex-direction.', ['Main axis', 'Cross axis', 'flex-direction']),
-          interview('How can a row of flex cards break onto another line on small screens?', 'Set flex-wrap: wrap on the container and give cards a usable basis or minimum width. They can wrap when they no longer fit on the current line.', ['flex-wrap', 'Card width or basis', 'Responsive behavior']),
-        ],
+        interviewQuestions: interviewCases["css-flexbox"],
       },
     ],
   },
@@ -286,10 +251,7 @@ export const curriculum = [
           quiz('Which structure fits processing print jobs in arrival order?', ['Queue', 'Stack', 'Set'], 0),
           quiz('Push A, then B, then C. What does the first pop return?', ['A', 'B', 'C'], 2),
         ],
-        interviewQuestions: [
-          interview('How would you implement a basic undo feature?', 'Store each new action on a stack. On undo, pop the latest action and reverse it. An empty stack means there is nothing left to undo.', ['Stack', 'Latest action', 'Empty case']),
-          interview('When would you choose a queue?', 'Choose a queue when jobs should be handled in arrival order. The new job is appended at the back, and the worker takes the oldest job from the front.', ['FIFO', 'Add to back', 'Remove from front']),
-        ],
+        interviewQuestions: interviewCases["stacks-and-queues"],
       },
       {
         slug: 'big-o',
@@ -306,10 +268,7 @@ export const curriculum = [
           quiz('What is the tightest common Big O description of 5n + 10?', ['O(n)', 'O(n²)', 'O(1)'], 0),
           quiz('What does an O(n²) workload usually do when n doubles at large input sizes?', ['Stays constant', 'Grows by roughly four times', 'Shrinks by half'], 1),
         ],
-        interviewQuestions: [
-          interview('Why do we omit constant factors in Big O?', 'Big O describes growth as inputs become large. A constant multiplier affects the exact running time but does not change its growth rate.', ['Growth at scale', 'Constant multiplier', 'Difference from measured time']),
-          interview('What is the complexity of two full passes over the same list, one after the other?', 'Each pass takes n steps. Two sequential passes take about 2n steps altogether and remain O(n).', ['Sequential passes add', '2n', 'O(n)']),
-        ],
+        interviewQuestions: interviewCases["big-o"],
       },
       {
         slug: 'recursion',
@@ -326,10 +285,7 @@ export const curriculum = [
           quiz('Which action moves a recursive sum toward the base case of zero for positive n?', ['Calling sum(n)', 'Calling sum(n − 1)', 'Calling sum(n + 1)'], 1),
           quiz('What can happen if a recursive function never reaches a base case?', ['It automatically becomes iterative', 'It always returns 0', 'It can exhaust the call stack'], 2),
         ],
-        interviewQuestions: [
-          interview('What are the two key parts of a recursive function?', 'A base case returns without a recursive call. A recursive case reduces the current problem and calls the function again.', ['Base case', 'Recursive case', 'Progress toward termination']),
-          interview('When does recursion fit a problem naturally?', 'It can fit tree traversal, because each subtree has the same shape as the whole task. Stop when a node is missing, and recurse on child nodes otherwise.', ['Self-similar structure', 'Tree example', 'Stopping condition']),
-        ],
+        interviewQuestions: interviewCases["recursion"],
       },
       {
         slug: 'binary-search',
@@ -346,10 +302,7 @@ export const curriculum = [
           quiz('How does binary search narrow down the range?', ['It removes one item at a time', 'It sorts the list at every step', 'It discards about half the range each step'], 2),
           quiz('What is the worst-case time complexity on a sorted array with constant-time indexing?', ['O(n)', 'O(log n)', 'O(n²)'], 1),
         ],
-        interviewQuestions: [
-          interview('Walk me through binary search in a sorted array.', 'Compare the target with the midpoint. If it matches, return the index. Otherwise move the lower or upper bound past the midpoint. Stop when the range is empty.', ['Use a midpoint', 'Move one bound', 'Match or empty range']),
-          interview('Why does binary search grow logarithmically?', 'Every comparison cuts the remaining range roughly in half. The number of times n can be halved before it reaches one grows as log₂(n).', ['Halving', 'Number of iterations', 'O(log n)']),
-        ],
+        interviewQuestions: interviewCases["binary-search"],
       },
     ],
   },
