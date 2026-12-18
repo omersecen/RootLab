@@ -59,7 +59,7 @@ export function AdminPage() {
       id: question.id, title: question.prompt, subtitle: topic.title, edit: { kind: active, record: question } as Editor,
     }));
     return topic.interviewQuestions.map(question => ({
-      id: question.id, title: question.prompt, subtitle: topic.title, edit: { kind: active, record: question } as Editor,
+      id: question.id, title: question.title ?? question.prompt, subtitle: topic.title, edit: { kind: active, record: question } as Editor,
     }));
   });
 
@@ -128,12 +128,18 @@ function EditForm({ editor, topics, fields, preferredTopic, cancel, saved }: {
     } else if (editor.kind === 'quiz-questions') {
       data = { topicId: Number(value('topicId')), prompt: value('prompt'), options: lines('options'), correctOption: Number(value('correctOption')) - 1 };
     } else {
-      data = { topicId: Number(value('topicId')), prompt: value('prompt'), sampleAnswer: value('sampleAnswer'), keyPoints: lines('keyPoints') };
+      data = {
+        topicId: Number(value('topicId')), title: value('title') || null, prompt: value('prompt'),
+        scenario: value('scenario') || null, sampleAnswer: value('sampleAnswer'),
+        keyPoints: lines('keyPoints'), sourceUrl: value('sourceUrl') || null,
+        company: value('company') || null,
+      };
     }
     setBusy(true);
     setError('');
     try {
       const id = editor.record?.id;
+      // Use PUT for existing records and POST for new ones.
       await api('/admin/' + editor.kind + (id ? '/' + id : ''), id ? 'PUT' : 'POST', data);
       saved();
     } catch (error) {
@@ -164,13 +170,18 @@ function EditForm({ editor, topics, fields, preferredTopic, cancel, saved }: {
       <label className="form-label">Lesson<select name="topicId" defaultValue={quiz?.topicId ?? interview?.topicId ?? (preferredTopic || topics[0]?.id)} required>
         {topics.map(topic => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
       </select></label>
-      <label className="form-label">Question<input name="prompt" maxLength={220} defaultValue={quiz?.prompt ?? interview?.prompt} required /></label>
       {editor.kind === 'quiz-questions' ? <>
+        <label className="form-label">Question<input name="prompt" maxLength={220} defaultValue={quiz?.prompt} required /></label>
         <label className="form-label">Answer options (one per line)<textarea name="options" rows={4} defaultValue={quiz?.options.join('\n')} required /></label>
         <label className="form-label">Correct option number<input name="correctOption" type="number" min={1} max={6} defaultValue={(quiz?.correctOption ?? 0) + 1} required /></label>
       </> : <>
+        <label className="form-label">Case title (optional)<input name="title" maxLength={75} defaultValue={interview?.title ?? ''} /></label>
+        <label className="form-label">Interview scenario (optional)<textarea name="scenario" rows={3} maxLength={1200} defaultValue={interview?.scenario ?? ''} /></label>
+        <label className="form-label">Interview question<textarea name="prompt" maxLength={1200} rows={3} defaultValue={interview?.prompt} required /></label>
         <label className="form-label">Sample answer<textarea name="sampleAnswer" rows={4} defaultValue={interview?.sampleAnswer} required /></label>
         <label className="form-label">Key points (one per line)<textarea name="keyPoints" rows={3} defaultValue={interview?.keyPoints.join('\n')} required /></label>
+        <label className="form-label">Reference URL (optional)<input name="sourceUrl" type="url" maxLength={400} defaultValue={interview?.sourceUrl ?? ''} /></label>
+        <label className="form-label">Company (optional)<input name="company" maxLength={100} defaultValue={interview?.company ?? ''} /></label>
       </>}
     </>}
     <ErrorNote message={error} />
