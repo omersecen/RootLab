@@ -4,6 +4,8 @@ RootLab is an English-language technology learning and interview preparation pla
 
 The project uses a React frontend, an Express REST API, and a PostgreSQL database. Students can learn at their own pace and keep track of their results. Administrators can manage the learning content.
 
+[GitHub repository](https://github.com/omersecen/RootLab)
+
 ## Features
 
 - Student registration, login, logout, and personal progress.
