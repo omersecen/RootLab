@@ -121,6 +121,7 @@ model InterviewQuestion {
   sampleAnswer String
   keyPoints    String[]
   sourceUrl    String?
+  company      String?
   responses    InterviewResponse[]
 
   @@index([topicId])

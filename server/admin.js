@@ -29,6 +29,7 @@ const interviewInput = z.object({
   topicId: id, title: z.string().trim().min(1).max(75).nullish(),
   prompt: z.string().trim().min(1).max(1200), scenario: z.string().trim().max(1200).nullish(),
   sampleAnswer: paragraph, keyPoints: lines, sourceUrl: z.url({ protocol: /^https$/ }).max(400).nullish(),
+  company: z.string().trim().min(1).max(100).nullish(),
 });
 
 admin.get('/content', async (req, res) => {
