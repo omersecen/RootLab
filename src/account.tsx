@@ -19,6 +19,7 @@ export function AccountForm({ register = false }: { register?: boolean }) {
     setBusy(true);
     setError('');
     try {
+      // Send the form data to the login or register endpoint.
       const result = await api<{ user: User }>(register ? '/auth/register' : '/auth/login', 'POST', body);
       setUser(result.user);
       navigate(destination, { replace: true });

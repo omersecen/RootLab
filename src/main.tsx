@@ -12,6 +12,7 @@ import { AuthProvider, Empty, HeaderLayout, Loading, RequireAccount } from './ui
 
 const Dashboard = lazy(() => import('./dashboard'));
 
+// React Router selects the page based on the URL.
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
     <AuthProvider>

@@ -9,6 +9,7 @@ import { admin } from './admin.js';
 
 const app = express();
 app.disable('x-powered-by');
+// Parse JSON request bodies and session cookies.
 app.use('/api', express.json({ limit: '64kb' }), cookieParser());
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -19,6 +20,7 @@ app.use('/api', (req, res, next) => {
   }
   next();
 });
+// Connect API routes to their Express routers.
 app.use('/api/auth', auth);
 app.use('/api/admin', admin);
 app.use('/api', learning);
