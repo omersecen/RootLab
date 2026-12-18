@@ -1,8 +1,8 @@
 import { Bookmark, BookOpen, Check, CircleCheck, ClipboardList, MessageSquareText, Play, RotateCcw } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { api, errorMessage, type FieldSummary, type InterviewQuestion, type QuizResult, type Topic, type TopicCard } from './api';
-import { Breadcrumbs, Empty, ErrorNote, Loading, PageTitle, useAuth, useResource } from './ui';
+import { Breadcrumbs, Empty, ErrorNote, FieldIcon, Loading, PageTitle, useAuth, useResource } from './ui';
 
 export function TopicPage({ view }: { view: 'lesson' | 'quiz' | 'explain' }) {
   const { slug } = useParams();
@@ -82,6 +82,7 @@ function Lesson({ topic }: { topic: Topic }) {
 function Quiz({ topic }: { topic: Topic }) {
   const { user } = useAuth();
   const location = useLocation();
+  // Store each selected option index by question ID.
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<QuizResult>();
   const [busy, setBusy] = useState(false);
@@ -93,6 +94,7 @@ function Quiz({ topic }: { topic: Topic }) {
     setBusy(true);
     setError('');
     try {
+      // Send the selected answers to the server for scoring.
       setResult(await api<QuizResult>('/quiz-attempts', 'POST', {
         topicId: topic.id,
         answers: topic.questions.map(question => ({ questionId: question.id, option: answers[question.id] })),
@@ -113,6 +115,7 @@ function Quiz({ topic }: { topic: Topic }) {
           <legend className="sr-only">Question {index + 1}</legend>
           <p className="eyebrow">Question {index + 1} of {topic.questions.length}</p>
           <h2>{question.prompt}</h2>
+          {/* Render answer options from the database dynamically. */}
           {question.options.map((option, optionIndex) => {
             const checked = answers[question.id] === optionIndex;
             const correct = feedback?.correctOption === optionIndex;
@@ -140,11 +143,13 @@ function Quiz({ topic }: { topic: Topic }) {
   </form>;
 }
 
-function AnswerForm({ title, prompt, sample, points, save }: {
+function AnswerForm({ title, prompt, scenario, sample, points, sourceUrl, save }: {
   title: string;
   prompt: string;
+  scenario?: string | null;
   sample: string;
   points: string[];
+  sourceUrl?: string | null;
   save: (text: string) => Promise<unknown>;
 }) {
   const { user } = useAuth();
@@ -153,6 +158,8 @@ function AnswerForm({ title, prompt, sample, points, save }: {
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const interviewPrompt = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { interviewPrompt.current?.focus(); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -170,8 +177,17 @@ function AnswerForm({ title, prompt, sample, points, save }: {
 
   return <div className="study-layout answer-layout">
     <form className="panel content-panel" onSubmit={submit}>
-      <span className="eyebrow">{title}</span>
-      <h2 className="answer-prompt">{prompt}</h2>
+      {scenario === undefined ? <>
+        <span className="eyebrow">{title}</span>
+        <h2 className="answer-prompt">{prompt}</h2>
+      </> : <div className="interview-turn">
+        <div className="interviewer">
+          <span className="field-icon"><MessageSquareText size={18} aria-hidden="true" /></span>
+          <div><strong>Interviewer</strong><span>{title}</span></div>
+        </div>
+        {scenario && <p className="scenario">{scenario}</p>}
+        <h2 className="answer-prompt" tabIndex={-1} ref={interviewPrompt}>{prompt}</h2>
+      </div>}
       <label className="form-label" htmlFor="practice-answer">Your answer in English</label>
       <textarea id="practice-answer" value={answer} onChange={event => setAnswer(event.target.value)}
         disabled={saved || busy} maxLength={5000} placeholder="Write a short explanation in your own words…" required rows={8} />
@@ -191,47 +207,74 @@ function AnswerForm({ title, prompt, sample, points, save }: {
         <p className="sample-answer">{sample}</p>
         <h3>Self-review checklist</h3>
         <ul className="review-list">{points.map(point => <li key={point}><label><input type="checkbox" /> {point}</label></li>)}</ul>
+        {sourceUrl && <a className="interview-source" href={sourceUrl} target="_blank" rel="noreferrer">Read the source material</a>}
       </> : <p className="muted">Write and save your answer to compare it with an example and check which points you covered.</p>}
     </aside>
   </div>;
 }
 
-type InterviewCard = InterviewQuestion & { topic: TopicCard };
-
 export function InterviewPage() {
+  const { user } = useAuth();
   const [search, setSearch] = useSearchParams();
   const fields = useResource<FieldSummary[]>('/fields');
-  const fieldSlug = search.get('field') || fields.data?.[0]?.slug || '';
-  const topicFilter = search.get('topic');
-  const questionId = search.get('question');
-  const questionPath = '/interview-questions?field=' + encodeURIComponent(fieldSlug)
-    + (topicFilter ? '&topicId=' + encodeURIComponent(topicFilter) : '');
-  const { data: questions, error } = useResource<InterviewCard[]>(fieldSlug ? questionPath : null);
-  const selected = questions?.find(question => String(question.id) === questionId) ?? questions?.[0];
+  const field = fields.data?.find(item => item.slug === search.get('field'));
+  const topics = useResource<{ topics: TopicCard[] }>(field ? '/fields/' + field.slug : null);
+  const topic = topics.data?.topics.find(item => String(item.id) === search.get('topic'));
+  // Fetch questions only after a topic is selected.
+  const questions = useResource<InterviewQuestion[]>(topic ? '/interview-questions?topicId=' + topic.id : null);
+  const selected = questions.data?.find(question => String(question.id) === search.get('question'));
 
-  function selectQuestion(id: string) {
-    const next = new URLSearchParams(search);
-    next.set('field', fieldSlug);
-    next.set('question', id);
-    setSearch(next);
-  }
+  return <main className="wrap page interview-page">
+    <PageTitle title="Interview practice" detail="Practice technical questions from company interview reports in English." />
+    <ErrorNote message={fields.error || topics.error || questions.error} />
+    {!fields.data && !fields.error && <Loading />}
+    {fields.data && <section className="interview-picker" aria-labelledby="interview-field">
+      <h2 id="interview-field">Choose a field</h2>
+      <div className="interview-fields">
+        {fields.data.map(item => <button type="button" key={item.id} className="panel interview-field"
+          aria-pressed={field?.id === item.id} onClick={() => {
+            if (field?.id !== item.id) setSearch({ field: item.slug });
+          }}>
+          <FieldIcon slug={item.slug} size={19} /><span>{item.name}</span>
+        </button>)}
+      </div>
+    </section>}
 
-  return <main className="wrap page">
-    <PageTitle title="Interview practice" detail="Answer introductory interview questions in English and compare your response with a sample." />
-    <ErrorNote message={fields.error || error} />
-    {fields.data && <div className="panel interview-filters">
-      <label className="form-label">Field<select value={fieldSlug} onChange={event => setSearch({ field: event.target.value })}>
-        {fields.data.map(field => <option key={field.id} value={field.slug}>{field.name}</option>)}
-      </select></label>
-      {!!questions?.length && <label className="form-label">Question<select value={selected?.id} onChange={event => selectQuestion(event.target.value)}>
-        {questions.map((question, index) => <option key={question.id} value={question.id}>{index + 1}. {question.topic.title} — {question.prompt}</option>)}
-      </select></label>}
-      {topicFilter && <button className="button" type="button" onClick={() => setSearch({ field: fieldSlug })}>Show all questions in field</button>}
-    </div>}
-    {selected ? <AnswerForm key={selected.id} title={selected.topic.title} prompt={selected.prompt}
-      sample={selected.sampleAnswer} points={selected.keyPoints}
-      save={answerText => api('/interview-responses', 'POST', { questionId: selected.id, answerText })} />
-      : questions ? <Empty title="No interview questions in this selection" />
-      : !error && !fields.error && <Loading />}
+    {field && <section className="interview-picker" aria-labelledby="interview-topic">
+      <h2 id="interview-topic">Choose a topic</h2>
+      {!topics.data && !topics.error && <Loading />}
+      {topics.data?.topics.length === 0 && <p className="muted">No topics in this field yet.</p>}
+      <div className="interview-topics">
+        {topics.data?.topics.map(item => <button type="button" key={item.id} className="button"
+          aria-pressed={topic?.id === item.id} onClick={() => {
+            if (topic?.id !== item.id) setSearch({ field: field.slug, topic: String(item.id) });
+          }}>{item.title}</button>)}
+      </div>
+    </section>}
+
+    {field && topic && <section className="interview-picker" aria-labelledby="interview-question">
+      <h2 id="interview-question">Interview questions</h2>
+      {!questions.data && !questions.error && <Loading />}
+      {questions.data?.length === 0 && <p className="muted">No interview questions for this topic yet.</p>}
+      {!!questions.data?.length && <ol className="panel interview-questions">
+        {questions.data.map((question, index) => <li key={question.id}>
+          <button type="button" className="interview-question" aria-pressed={selected?.id === question.id}
+            onClick={() => setSearch({ field: field.slug, topic: String(topic.id), question: String(question.id) })}>
+            <span className="question-number" aria-hidden="true">{index + 1}.</span>
+            <span className="question-text">{question.prompt}
+              {question.company && <small>{question.company} · Candidate report</small>}
+            </span>
+          </button>
+          {question.sourceUrl && <a className="question-reference" href={question.sourceUrl} target="_blank"
+            rel="noreferrer" aria-label={'Source for question ' + (index + 1)}>Source</a>}
+        </li>)}
+      </ol>}
+    </section>}
+
+    {selected && topic && <AnswerForm key={selected.id + '-' + (user?.id ?? 'guest')}
+      title={selected.company ? selected.company + ' · ' + topic.title : topic.title}
+      prompt={selected.prompt} scenario={selected.scenario}
+      sample={selected.sampleAnswer} points={selected.keyPoints} sourceUrl={selected.sourceUrl}
+      save={answerText => api('/interview-responses', 'POST', { questionId: selected.id, answerText })} />}
   </main>;
 }

@@ -44,9 +44,13 @@ export interface Topic extends TopicCard {
 export interface InterviewQuestion {
   id: number;
   topicId: number;
+  title: string | null;
   prompt: string;
+  scenario: string | null;
   sampleAnswer: string;
   keyPoints: string[];
+  sourceUrl: string | null;
+  company: string | null;
 }
 
 export interface QuizResult {
@@ -59,10 +63,11 @@ export function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong.';
 }
 
+// Send HTTP requests to the backend and return JSON responses.
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch('/api' + path, {
     method,
-    credentials: 'same-origin',
+    credentials: 'same-origin', // Include session cookies.
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
